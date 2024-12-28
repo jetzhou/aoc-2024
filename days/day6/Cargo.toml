@@ -6,5 +6,5 @@ edition = "2021"
 [dependencies]
 rayon = "1.10.0"
 
-[lints.rust]
-unused = "allow"
+[lints]
+workspace = true
