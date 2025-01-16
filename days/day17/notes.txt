@@ -1,0 +1,24 @@
+2, 4 set reg_b to reg_a last 3 bits (% 8)
+1, 5 set reg_b to reg_b XOR 101  => (101 ^ last 3 bits of a)
+7, 5 set reg_c to reg_a >> reg_b times
+
+0, 3 set reg_a to reg_a >> 3 times
+
+4, 1 set reg_b to reg_b XOR reg_c
+1, 6 set reg_b to reg_b XOR 6
+5, 5 output reg_b last 3 bits
+3, 0 jump to 0
+
+281474976710656
+
+35184372088832
+
+
+
+108095736905727 upper limit
+108027017428992 lower limit
+    68,000,000,000
+
+4400
+000,000,000
+
