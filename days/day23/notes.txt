@@ -1,0 +1,49 @@
+aq,cg,yn
+aq,vc,wq
+co,de,ka
+co,de,ta
+co,ka,ta
+de,ka,ta
+kh,qp,ub
+qp,td,wh
+tb,vc,wq
+tc,td,wh
+td,wh,yn
+ub,vc,wq
+
+qp,td,wh
+ub,vc,wq
+
+
+    "yn": { "cg", "wh", "td", "aq", },
+    "tc": { "kh", "td", "wh", "co", },
+    "ub": { "kh", "vc", "wq", "qp", },
+    "kh": { "tc", "ub", "qp", "ta", },
+    "aq": { "yn", "vc", "cg", "wq", },
+    "wh": { "qp", "tc", "td", "yn", },
+    "co": { "ta", "tc", "de", "ka", },
+    "cg": { "tb", "de", "yn", "aq", },
+    "wq": { "tb", "aq", "ub", "vc", },
+    "vc": { "aq", "ub", "tb", "wq", },
+    "td": { "yn", "wh", "qp", "tc", },
+    "tb": { "wq", "cg", "vc", "ka", },
+    "ta": { "kh", "ka", "de", "co", },
+    "de": { "ta", "co", "ka", "cg", },
+    "ka": { "tb", "de", "ta", "co", },
+    "qp": { "td", "ub", "wh", "kh", },
+
+
+
+
+
+
+"aq,cg,yn",
+"aq,vc,wq",
+"co,de,ka",
+"co,de,ta",
+"co,ka,ta",
+"de,ka,ta",
+"kh,qp,ub",
+"tb,vc,wq",
+"tc,td,wh",
+"td,wh,yn",
