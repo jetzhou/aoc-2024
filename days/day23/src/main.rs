@@ -6,40 +6,27 @@ use std::time::Instant;
 const INPUT: &str = include_str!("../input.txt");
 
 fn main() {
+    let network = read_input();
+
     let start = Instant::now();
-    println!("Result for part 1: {:?}", part_1());
+    println!("Result for part 1: {:?}", part_1(&network));
     println!("Elapsed time: {:?}", start.elapsed());
 
     let start = Instant::now();
-    println!("Result for part 2: {:?}", part_2());
+    println!("Result for part 2: {:?}", part_2(&network));
     println!("Elapsed time: {:?}", start.elapsed());
 }
 
-fn part_1() -> usize {
-    let mut network = HashMap::<&str, HashSet<&str>>::new();
-    INPUT
-        .lines()
-        .flat_map(|l| l.split_once('-'))
-        .for_each(|(comp1, comp2)| {
-            network
-                .entry(comp1)
-                .or_insert(HashSet::<&str>::new())
-                .insert(comp2);
-            network
-                .entry(comp2)
-                .or_insert(HashSet::<&str>::new())
-                .insert(comp1);
-        });
-
-    let triplets = network
+fn part_1(network: &HashMap<String, HashSet<String>>) -> usize {
+    network
         .iter()
-        .flat_map(|(&comp, &ref connected)| {
+        .flat_map(|(&ref comp, &ref connected)| {
             let mut inner = HashSet::<String>::new();
             let iter = connected.iter().collect::<Vec<_>>();
             for i in (0..iter.len() - 1) {
                 for j in (i + 1..iter.len()) {
-                    let neighbor1 = *iter[i];
-                    let neighbor2 = *iter[j];
+                    let neighbor1 = iter[i];
+                    let neighbor2 = iter[j];
 
                     if !comp.starts_with('t')
                         && !neighbor1.starts_with('t')
@@ -63,113 +50,95 @@ fn part_1() -> usize {
             }
             inner
         })
-        .collect::<HashSet<_>>();
-
-    triplets.len()
+        .collect::<HashSet<_>>()
+        .len()
 }
 
-fn part_2() -> String {
-    let mut network = HashMap::<&str, HashSet<&str>>::new();
+fn part_2(network: &HashMap<String, HashSet<String>>) -> String {
+    // Initialize R, P, X
+    let r: HashSet<String> = HashSet::new();
+    let mut p: HashSet<String> = network.keys().cloned().collect();
+    let mut x: HashSet<String> = HashSet::new();
+
+    // Collect cliques
+    let mut cliques: Vec<Vec<String>> = Vec::new();
+    bron_kerbosch_v2(&r, &mut p, &mut x, network, &mut cliques);
+
+    cliques
+        .iter()
+        .max_by_key(|c| c.len())
+        .expect("At least one result")
+        .join(",")
+}
+
+fn bron_kerbosch_v2(
+    r: &HashSet<String>,
+    p: &mut HashSet<String>,
+    x: &mut HashSet<String>,
+    g: &HashMap<String, HashSet<String>>,
+    cliques: &mut Vec<Vec<String>>,
+) {
+    if p.is_empty() && x.is_empty() {
+        if r.len() > 2 {
+            let mut clique: Vec<String> = r.iter().cloned().collect();
+            clique.sort();
+            cliques.push(clique);
+        }
+        return;
+    }
+
+    // Choose a pivot with the maximum degree in P ∪ X
+    let pivot = p
+        .union(x)
+        .max_by_key(|v| g.get(*v).map_or(0, |neighbors| neighbors.len()))
+        .cloned();
+
+    if let Some(pivot_vertex) = pivot {
+        let neighbors = g.get(&pivot_vertex).cloned().unwrap_or_default();
+        let candidates: Vec<String> = p.difference(&neighbors).cloned().collect();
+
+        for v in candidates {
+            // New R is R ∪ {v}
+            let mut new_r = r.clone();
+            new_r.insert(v.clone());
+
+            // New P is P ∩ N(v)
+            let neighbors_v = g.get(&v).cloned().unwrap_or_default();
+            let mut new_p = p
+                .intersection(&neighbors_v)
+                .cloned()
+                .collect::<HashSet<String>>();
+
+            // New X is X ∩ N(v)
+            let mut new_x = x
+                .intersection(&neighbors_v)
+                .cloned()
+                .collect::<HashSet<String>>();
+
+            // Recursive call
+            bron_kerbosch_v2(&new_r, &mut new_p, &mut new_x, g, cliques);
+
+            // Move v from P to X
+            p.remove(&v);
+            x.insert(v);
+        }
+    }
+}
+
+fn read_input() -> HashMap<String, HashSet<String>> {
+    let mut network = HashMap::<String, HashSet<String>>::new();
     INPUT
         .lines()
         .flat_map(|l| l.split_once('-'))
         .for_each(|(comp1, comp2)| {
             network
-                .entry(comp1)
-                .or_insert(HashSet::<&str>::new())
-                .insert(comp2);
+                .entry(comp1.to_string())
+                .or_insert(HashSet::<String>::new())
+                .insert(comp2.to_string());
             network
-                .entry(comp2)
-                .or_insert(HashSet::<&str>::new())
-                .insert(comp1);
+                .entry(comp2.to_string())
+                .or_insert(HashSet::<String>::new())
+                .insert(comp1.to_string());
         });
-
-    let mut clusters = HashSet::<Vec<&str>>::new();
-    for (comp, connected) in network {}
-
-    "".to_string()
+    network
 }
-// fn part_2() -> String {
-//     let mut comp_to_clusters = HashMap::<String, SharedHashSet>::new();
-//     let mut network = HashMap::<&str, HashSet<&str>>::new();
-
-//     INPUT
-//         .lines()
-//         .flat_map(|l| l.split_once('-'))
-//         .for_each(|(comp1, comp2)| {
-//             network
-//                 .entry(comp1)
-//                 .or_insert(HashSet::<&str>::new())
-//                 .insert(comp2);
-//             network
-//                 .entry(comp2)
-//                 .or_insert(HashSet::<&str>::new())
-//                 .insert(comp1);
-
-//             let cluster = {
-//                 if !comp_to_clusters.contains_key(comp1) && !comp_to_clusters.contains_key(comp2) {
-//                     // If neither key is present, create a new cluster
-//                     let new_cluster = Rc::new(RefCell::new(HashSet::<String>::new()));
-//                     comp_to_clusters.insert(comp1.to_string(), Rc::clone(&new_cluster));
-//                     comp_to_clusters.insert(comp2.to_string(), Rc::clone(&new_cluster));
-//                     new_cluster
-//                 } else {
-//                     // If one of the components already has an associated cluster, borrow it
-//                     comp_to_clusters
-//                         .get(comp1)
-//                         .or_else(|| comp_to_clusters.get(comp2))
-//                         .expect("At most one can be None")
-//                         .clone()
-//                 }
-//             };
-
-//             cluster.borrow_mut().insert(comp1.to_string());
-//             cluster.borrow_mut().insert(comp2.to_string());
-
-//             // once we finish adding the new computers, we make sure the cluster is linked to
-//             // both
-//             comp_to_clusters.insert(comp1.to_string(), Rc::clone(&cluster));
-//             comp_to_clusters.insert(comp2.to_string(), Rc::clone(&cluster));
-//         });
-
-//     let clusters = comp_to_clusters
-//         .values()
-//         .map(|c| {
-//             let mut cluster = c.borrow().iter().cloned().collect::<Vec<_>>();
-//             cluster.sort();
-//             cluster
-//         })
-//         .collect::<HashSet<_>>();
-//     // dbg!(&clusters);
-
-//     dbg!(clusters.iter().map(|c| c.len()).sum::<usize>());
-//     dbg!(INPUT
-//         .lines()
-//         .flat_map(|l| l.split_once('-'))
-//         .flat_map(|(c1, c2)| vec![c1, c2])
-//         .collect::<HashSet<&str>>()
-//         .len());
-
-//     clusters
-//         .iter()
-//         .filter(|&cluster| {
-//             for i in (0..cluster.len() - 1) {
-//                 for j in (i + 1..cluster.len()) {
-//                     let comp1 = cluster[i].as_str();
-//                     let comp2 = cluster[j].as_str();
-//                     if network.get(comp1).is_none_or(|c| !c.contains(comp2))
-//                         || network.get(comp2).is_none_or(|c| !c.contains(comp1))
-//                     {
-//                         // println!("{} and {} are not connected", comp1, comp2);
-//                         return false;
-//                     }
-//                 }
-//             }
-//             return true;
-//         })
-//         .max_by_key(|&cluster| cluster.len())
-//         .expect("There should be at least one cluster")
-//         .join(",")
-// }
-
-// type SharedHashSet = Rc<RefCell<HashSet<String>>>;
